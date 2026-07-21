@@ -1,7 +1,21 @@
 [project]
 name = "vector-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "Local-first RAG chat over your documents, powered by Ollama"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.12",
+    "pydantic-settings>=2.6",
+    "pypdf>=5.1",
+    "filetype>=1.2",
+    "langdetect>=1.0.9",
+    "sentence-transformers>=3.3",
+    "chromadb>=0.5.20",
+    "rank-bm25>=0.2.2",
+    "ollama>=0.4.4",
+    "structlog>=24.4",
+    "numpy>=1.26",
+]

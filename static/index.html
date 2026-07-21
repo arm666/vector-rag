@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vector-rag</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <span class="brand-name">vector-rag</span>
+      </div>
+
+      <label class="upload" for="file-input">
+        <input id="file-input" type="file" accept=".pdf,.txt" hidden />
+        <span class="upload-icon">＋</span>
+        <span>Upload a document</span>
+        <span class="upload-hint">.pdf or .txt, up to 25 MB</span>
+      </label>
+      <div id="upload-status" class="upload-status"></div>
+
+      <div class="doc-list-header">Documents</div>
+      <ul id="doc-list" class="doc-list"></ul>
+    </aside>
+
+    <main class="chat">
+      <div id="messages" class="messages">
+        <div class="empty-state">
+          <p>Upload a document, then ask a question about it.</p>
+          <p class="empty-state-sub">Everything runs locally via Ollama — nothing leaves this machine.</p>
+        </div>
+      </div>
+
+      <form id="chat-form" class="composer">
+        <textarea id="chat-input" placeholder="Ask something about your documents…" rows="1"></textarea>
+        <button id="send-btn" type="submit">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

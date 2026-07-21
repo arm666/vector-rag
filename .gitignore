@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# App runtime data
+data/
+*.log
+.env

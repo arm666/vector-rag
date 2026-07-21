@@ -2,7 +2,7 @@
 
 A local-first, production-oriented **RAG (Retrieval-Augmented Generation)** system. Upload documents through a web chat UI, ask questions, and get answers grounded in your files — with **no data leaving your machine** (embeddings + LLM inference both run locally via Ollama / Sentence-Transformers).
 
-> Status: **planning stage**. This README describes the target architecture and build roadmap. Implementation has not started yet.
+> Status: **implemented (Phases 1-4 complete)**. All planned features below are built and verified end-to-end (upload → ingest → hybrid retrieval → rerank → streamed local generation).
 
 ---
 
@@ -98,25 +98,25 @@ flowchart LR
 
 ## 4. Feature checklist
 
-| Feature | Status |
-|---|---|
-| 📄 Document loading (.txt, .pdf) | planned — PDF first, TXT immediately after |
-| ✅ File validation | planned |
-| 🛡️ Content moderation | planned |
-| 🌍 Language detection | planned |
-| ✂️ Document chunking | planned |
-| 🧹 Text cleaning | planned |
-| 🧠 Sentence Transformer embeddings | planned |
-| 🗄️ ChromaDB vector database | planned |
-| 🔍 BM25 lexical indexing | planned |
-| 🔀 Hybrid Retrieval (Vector + BM25) | planned |
-| 🤖 Multi-Query Retrieval | planned |
-| 🎯 Maximal Marginal Relevance (MMR) | planned |
-| 📊 CrossEncoder reranking | planned |
-| 💬 Local LLM response generation (Ollama) | planned |
-| 🌐 Web chat interface + file upload | planned |
-| 📝 Structured logging | planned |
-| 🏗️ Modular, production-oriented codebase | planned |
+| Feature | Status | Where |
+|---|---|---|
+| 📄 Document loading (.txt, .pdf) | ✅ done | [`app/ingestion/loaders.py`](app/ingestion/loaders.py) |
+| ✅ File validation | ✅ done | [`app/ingestion/validators.py`](app/ingestion/validators.py) |
+| 🛡️ Content moderation | ✅ done | [`app/ingestion/moderation.py`](app/ingestion/moderation.py) |
+| 🌍 Language detection | ✅ done | [`app/ingestion/language.py`](app/ingestion/language.py) |
+| ✂️ Document chunking | ✅ done | [`app/ingestion/chunking.py`](app/ingestion/chunking.py) |
+| 🧹 Text cleaning | ✅ done | [`app/ingestion/cleaning.py`](app/ingestion/cleaning.py) |
+| 🧠 Sentence Transformer embeddings | ✅ done | [`app/embeddings/embedder.py`](app/embeddings/embedder.py) |
+| 🗄️ ChromaDB vector database | ✅ done | [`app/retrieval/vector_store.py`](app/retrieval/vector_store.py) |
+| 🔍 BM25 lexical indexing | ✅ done | [`app/retrieval/bm25_index.py`](app/retrieval/bm25_index.py) |
+| 🔀 Hybrid Retrieval (Vector + BM25) | ✅ done | [`app/retrieval/hybrid.py`](app/retrieval/hybrid.py) |
+| 🤖 Multi-Query Retrieval | ✅ done | [`app/retrieval/multi_query.py`](app/retrieval/multi_query.py) |
+| 🎯 Maximal Marginal Relevance (MMR) | ✅ done | [`app/retrieval/mmr.py`](app/retrieval/mmr.py) |
+| 📊 CrossEncoder reranking | ✅ done | [`app/retrieval/reranker.py`](app/retrieval/reranker.py) |
+| 💬 Local LLM response generation (Ollama) | ✅ done | [`app/generation/ollama_client.py`](app/generation/ollama_client.py) |
+| 🌐 Web chat interface + file upload | ✅ done | [`static/`](static/), [`app/api/`](app/api/) |
+| 📝 Structured logging | ✅ done | [`app/core/logging.py`](app/core/logging.py) |
+| 🏗️ Modular, production-oriented codebase | ✅ done | [`app/`](app/) package layout below |
 
 ---
 
@@ -184,26 +184,35 @@ vector-rag/
 
 ## 7. Build roadmap
 
-**Phase 1 — MVP (walking skeleton)**
-- FastAPI app + minimal HTML chat page.
-- PDF upload → load → clean → chunk → embed → store in ChromaDB.
-- Plain vector similarity search → stuff context into prompt → Ollama generation (non-streaming).
+**Phase 1 — MVP (walking skeleton)** ✅ done
+- FastAPI app + chat page.
+- PDF/TXT upload → load → clean → chunk → embed → store in ChromaDB.
+- Vector similarity search → stuff context into prompt → Ollama generation.
 
-**Phase 2 — Retrieval quality**
-- Add BM25 index + hybrid fusion (RRF).
-- Add MMR diversification.
-- Add CrossEncoder reranking.
+**Phase 2 — Retrieval quality** ✅ done
+- BM25 index + hybrid fusion (RRF) — [`app/retrieval/bm25_index.py`](app/retrieval/bm25_index.py), [`app/retrieval/hybrid.py`](app/retrieval/hybrid.py)
+- MMR diversification — [`app/retrieval/mmr.py`](app/retrieval/mmr.py)
+- CrossEncoder reranking — [`app/retrieval/reranker.py`](app/retrieval/reranker.py)
 
-**Phase 3 — Robustness & UX**
-- File validation, content moderation, language detection.
-- Streaming responses (SSE) in the chat UI, source-chunk citations in answers.
-- Multi-query retrieval.
+**Phase 3 — Robustness & UX** ✅ done
+- File validation, content moderation, language detection — [`app/ingestion/`](app/ingestion/)
+- Streaming responses (SSE) in the chat UI, source-chunk citations in answers — [`app/api/routes_chat.py`](app/api/routes_chat.py), [`static/chat.js`](static/chat.js)
+- Multi-query retrieval — [`app/retrieval/multi_query.py`](app/retrieval/multi_query.py)
 
-**Phase 4 — Production polish**
-- Structured logging (structlog, JSON), request tracing.
-- Config via env vars / `.env` (model names, chunk size, top-k, etc.).
-- Basic test suite (ingestion pipeline, retrieval fusion, API contract).
-- `.txt` support alongside `.pdf`.
+**Phase 4 — Production polish** ✅ done
+- Structured logging (structlog, JSON) — [`app/core/logging.py`](app/core/logging.py)
+- Config via env vars / `.env` — [`app/core/config.py`](app/core/config.py)
+- Basic test suite (chunking, cleaning, RRF fusion, MMR) — [`tests/`](tests/), run with `uv run pytest`
+- `.txt` support alongside `.pdf` — both live in [`app/ingestion/loaders.py`](app/ingestion/loaders.py)
+
+### Verified end-to-end
+Uploaded a sample PDF, asked a question about its content through `/api/chat`, and confirmed: hybrid retrieval (vector + BM25) ran across multi-query variants, results were RRF-fused → MMR-diversified → CrossEncoder-reranked, and `gemma4:latest` streamed back a grounded, cited answer over SSE. `uv run pytest` — 13/13 passing.
+
+### Not yet done (natural next steps, out of scope for this pass)
+- No automated tests for the ingestion pipeline or API endpoints (only pure-logic units are covered).
+- No delete confirmation / auth on `DELETE /api/documents/{id}` — fine for local single-user use, not for anything shared.
+- Content moderation is a small local keyword heuristic, not a real classifier — treat it as a basic safety net, not a guarantee.
+- No OCR for scanned/image-only PDFs.
 
 ---
 
@@ -216,7 +225,7 @@ vector-rag/
   - `qwen2.5-coder:7b`, `deepseek-coder-v2:16b` — not used by this project currently
 - ~2-3 GB free disk for local Sentence-Transformer + cross-encoder models (downloaded on first run, separate from Ollama's own models)
 
-## 9. Configuration (planned env vars)
+## 9. Configuration (env vars, see `app/core/config.py`)
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -231,16 +240,19 @@ vector-rag/
 
 ---
 
-## 10. Running (once implemented)
+## 10. Running
 
 ```bash
 # 1. start Ollama (models already pulled: gemma4:latest, embeddinggemma:latest)
 ollama serve
 
 # 2. install deps
-uv sync   # or: pip install -e .
+uv sync
 
 # 3. run the app
-python main.py
+uv run python main.py
 # → open http://localhost:8000
+
+# run tests
+uv run pytest
 ```

@@ -19,3 +19,8 @@ dependencies = [
     "structlog>=24.4",
     "numpy>=1.26",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
